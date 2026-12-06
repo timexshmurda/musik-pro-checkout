@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get a code — Musik Pro</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    background: #000;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 40px 20px 64px;
+    text-align: center;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  h1 { font-size: 44px; margin: 8px 0 4px; letter-spacing: -1px; }
+  .tagline { color: #aaa; font-size: 18px; line-height: 1.5; margin: 0 0 28px; }
+  .price {
+    font-size: 56px; font-weight: 800; line-height: 1; margin: 0;
+  }
+  .price span { font-size: 20px; font-weight: 400; color: #aaa; }
+  .card {
+    background: #111;
+    border: 1px solid #222;
+    border-radius: 16px;
+    padding: 20px;
+    margin: 28px 0;
+    text-align: left;
+  }
+  .card h2 { font-size: 17px; margin: 0 0 12px; }
+  .step {
+    display: flex; gap: 12px; margin: 12px 0;
+    color: #ddd; font-size: 16px; line-height: 1.45;
+  }
+  .step .n {
+    flex: 0 0 26px; height: 26px; border-radius: 50%;
+    background: #4ade80; color: #000; font-weight: 800; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .btn {
+    display: inline-block;
+    background: #4ade80; color: #000;
+    font-weight: 700; font-size: 18px;
+    padding: 16px 32px; border-radius: 16px;
+    text-decoration: none; margin: 8px 0 4px;
+    width: 100%; max-width: 420px;
+  }
+  .btn.off {
+    background: #222; color: #888; cursor: default;
+  }
+  p { color: #aaa; font-size: 16px; line-height: 1.55; max-width: 420px; margin: 14px auto; }
+  p b { color: #fff; }
+  .fine { font-size: 13px; color: #777; }
+  .divider { border: 0; border-top: 1px solid #222; margin: 32px auto; max-width: 420px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Musik Pro</h1>
+  <p class="tagline">One code unlocks Musik Pro for a month.</p>
+
+  <p class="price">$5<span> / month</span></p>
+
+  <div class="card">
+    <h2>How it works</h2>
+    <div class="step"><div class="n">1</div><div>Tap the button below and pay <b>$5</b>.</div></div>
+    <div class="step"><div class="n">2</div><div>Your code appears on screen right after payment. Keep it safe.</div></div>
+    <div class="step"><div class="n">3</div><div>Open Musik Pro, enter the email you paid with and your code. Done.</div></div>
+  </div>
+
+  <!-- The button below is filled in by the script at the bottom of this file.
+       If no Flutterwave link has been set yet, it shows
+       "Payments are being set up — check back soon" and goes nowhere. -->
+  <a id="buyBtn" class="btn off">Payments are being set up — check back soon</a>
+
+  <p><b>How long does one code last?</b><br>
+  30 days from the first time you use it. After that it stops working and you need a new code.</p>
+
+  <p><b>What does it unlock?</b><br>
+  Musik Pro. Your code locks to your email and your device, so keep your email the same. You still sign in to Spotify with your own Spotify account.</p>
+
+  <hr class="divider">
+
+  <p><b>Bought a code from Isreal directly?</b><br>
+  No need to pay here. Just open Musik Pro and enter the code with your email.</p>
+
+  <p class="fine">Musik Pro — get a code. Questions? Contact Isreal.</p>
+</div>
+
+<script>
+  // ==========================================================================
+  // ★★★ ISREAL: PASTE YOUR FLUTTERWAVE PAYMENT LINK HERE ★★★
+  //
+  // 1. In Flutterwave (Tmex stor account), create a payment link:
+  //    amount $5 USD, one-time payment.
+  // 2. Set its redirect/callback URL to:
+  //    https://qbykdwdpgovnklvyjphr.supabase.co/functions/v1/subscription/success
+  // 3. Paste the full payment-link URL between the quotes below.
+  //
+  // Until you do, the button above shows "Payments are being set up —
+  // check back soon" and goes nowhere, so the page never leads anyone
+  // to a dead link.
+  // ==========================================================================
+  const FLUTTERWAVE_PAYMENT_LINK = "PASTE-YOUR-FLUTTERWAVE-PAYMENT-LINK-HERE";
+
+  // Works out what the Buy button should show for a given link value.
+  // Exported for testing (node): buyButtonState("https://...") -> live button.
+  function buyButtonState(link) {
+    const clean = (link || "").trim();
+    const isPlaceholder =
+      !clean ||
+      clean === "PASTE-YOUR-FLUTTERWAVE-PAYMENT-LINK-HERE" ||
+      !/^https?:\/\//.test(clean);
+    if (isPlaceholder) {
+      return { live: false, href: null, label: "Payments are being set up — check back soon" };
+    }
+    return { live: true, href: clean, label: "Buy a code — $5 / month" };
+  }
+
+  // Apply the state to the button on the page.
+  (function () {
+    if (typeof document === "undefined") return;
+    const btn = document.getElementById("buyBtn");
+    if (!btn) return;
+    const state = buyButtonState(FLUTTERWAVE_PAYMENT_LINK);
+    btn.textContent = state.label;
+    if (state.live) {
+      btn.href = state.href;
+      btn.classList.remove("off");
+    } else {
+      btn.removeAttribute("href");
+      btn.classList.add("off");
+    }
+  })();
+
+  // Make the helper available to node-based tests (harmless in browsers).
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { buyButtonState };
+  }
+</script>
+</body>
+</html>
